@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DogeyBrowser</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+  </head>
+  <body data-authenticated="{{ 'true' if authenticated else 'false' }}">
+    <main id="loginView" class="login-view" {% if authenticated %}hidden{% endif %}>
+      <form id="loginForm" class="login-card">
+        <p class="eyebrow">PRIVATE WEB BROWSER</p>
+        <h1>DogeyBrowser</h1>
+        <p>Enter the local access token printed when the web service first starts.</p>
+        <label for="accessToken">Access token</label>
+        <input id="accessToken" name="token" type="password" autocomplete="current-password" required>
+        <button class="primary-button" type="submit">Unlock browser</button>
+        <p id="loginError" class="error-message" role="alert">{% if login_error %}{{ login_error }}{% endif %}</p>
+      </form>
+    </main>
+
+    <div id="browserApp" class="browser-app" {% if not authenticated %}hidden{% endif %}>
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="DogeyBrowser home"><span>🐶</span> DogeyBrowser</a>
+        <form id="addressForm" class="address-form">
+          <button type="button" class="icon-button" data-action="back" aria-label="Go back" title="Back">←</button>
+          <button type="button" class="icon-button" data-action="forward" aria-label="Go forward" title="Forward">→</button>
+          <button type="button" class="icon-button" data-action="reload" aria-label="Reload" title="Reload">↻</button>
+          <input id="addressBar" type="text" placeholder="Search DogeyBrowser or enter a URL…" autocomplete="url" aria-label="Address or search">
+          <button class="go-button" type="submit">Go</button>
+        </form>
+        <span id="connectionStatus" class="status-pill" role="status">Connecting…</span>
+        <button id="logoutButton" type="button" class="icon-button" title="Lock browser" aria-label="Lock browser">⏻</button>
+      </header>
+
+      <nav class="tool-row" aria-label="Browser tools">
+        <button type="button" id="newTabButton" class="tool-button">＋ New tab</button>
+        <button type="button" data-feature="eraser" class="tool-button">🧹 DOM eraser</button>
+        <button type="button" data-feature="scroll" class="tool-button">📜 Auto-scroll</button>
+        <button type="button" data-panel="history" class="tool-button">🕒 History</button>
+        <button type="button" data-panel="downloads" class="tool-button">📥 Downloads</button>
+        <button type="button" data-panel="passwords" class="tool-button">🔑 Password vault</button>
+        <button type="button" data-panel="ai" class="tool-button">🤖 Doge AI</button>
+      </nav>
+
+      <nav id="tabBar" class="tab-bar" aria-label="Open browser tabs"></nav>
+
+      <main class="workspace">
+        <section id="browserPanel" class="browser-panel" aria-label="Remote Chromium browser">
+          <iframe id="browserFrame" title="Chromium web browser" allow="clipboard-read; clipboard-write; fullscreen; autoplay; microphone; camera; display-capture"></iframe>
+        </section>
+
+        <aside id="sidePanel" class="side-panel" hidden>
+          <header class="panel-header">
+            <h2 id="panelTitle"></h2>
+            <button type="button" id="closePanelButton" class="icon-button" aria-label="Close panel">×</button>
+          </header>
+          <section id="historyPanel" class="panel-content" hidden>
+            <p class="panel-help">Recently visited pages</p>
+            <ul id="historyList" class="item-list"></ul>
+          </section>
+          <section id="downloadsPanel" class="panel-content" hidden>
+            <p class="panel-help">Files saved by Chromium</p>
+            <ul id="downloadsList" class="item-list"></ul>
+          </section>
+          <section id="passwordsPanel" class="panel-content" hidden>
+            <p class="panel-help">Imports are encrypted on disk. Your passphrase is never saved.</p>
+            <form id="passwordImportForm" class="stack-form">
+              <label for="passwordCsv">Password CSV</label>
+              <input id="passwordCsv" type="file" accept=".csv,text/csv" required>
+              <label for="vaultPassphrase">Vault passphrase (12+ characters)</label>
+              <input id="vaultPassphrase" type="password" minlength="12" autocomplete="new-password" required>
+              <button class="primary-button" type="submit">Encrypt and import</button>
+            </form>
+            <button type="button" id="viewVaultButton" class="secondary-button">Unlock and view entries</button>
+            <ul id="passwordList" class="item-list"></ul>
+          </section>
+          <section id="aiPanel" class="panel-content" hidden>
+            <label for="personaInput">AI persona (optional)</label>
+            <input id="personaInput" class="full-input" type="text" placeholder="Helpful coding expert…">
+            <div class="deep-web-links">
+              <button type="button" data-search-engine="google">Search with Google</button>
+              <button type="button" data-search-engine="duckduckgo">Search privately</button>
+            </div>
+            <div id="chatHistory" class="chat-history" aria-live="polite"></div>
+            <form id="chatForm" class="stack-form">
+              <label for="chatInput">Ask Doge AI</label>
+              <textarea id="chatInput" rows="4" maxlength="8000" required></textarea>
+              <button class="primary-button" type="submit">Send</button>
+            </form>
+            <p class="panel-help">Uses live DuckDuckGo results and Ollama (llama3.2) on the host.</p>
+          </section>
+        </aside>
+      </main>
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </div>
+  </body>
+</html>

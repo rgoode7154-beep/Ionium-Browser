@@ -1,0 +1,41 @@
+name: ionium-browser
+
+services:
+  web:
+    build: .
+    container_name: dogey-web
+    environment:
+      BROWSER_DATA: /data
+      CHROMIUM_CDP_URL: http://127.0.0.1:9222
+      OLLAMA_URL: http://host.docker.internal:11434
+      OLLAMA_MODEL: llama3.2
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    ports:
+      - "127.0.0.1:5000:5000"
+      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:3001:3001"
+    volumes:
+      - ./BrowserData:/data
+    restart: unless-stopped
+
+  chromium:
+    image: lscr.io/linuxserver/chromium:latest
+    container_name: chromium
+    network_mode: service:web
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: Etc/UTC
+      CHROME_CLI: --disable-quic --remote-debugging-port=9222 --remote-allow-origins=http://dogey-web:5000
+    shm_size: "1gb"
+    volumes:
+      - chromium_config:/config
+      - ./BrowserData/downloads:/downloads
+    depends_on:
+      - web
+    restart: unless-stopped
+
+volumes:
+  chromium_config:
+    name: ionium-browser_chromium_config

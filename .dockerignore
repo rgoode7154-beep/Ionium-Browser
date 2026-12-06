@@ -1,0 +1,5 @@
+.git
+BrowserData
+tests
+__pycache__
+*.py[cod]
